@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafeVoice - Anonymous Feedback ✨</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,300;0,400;0,700;1,900&display=swap" rel="stylesheet">
+    
+    <style>
+        body { font-family: 'Kanit', sans-serif; background-color: #FFF9F0; color: #5D4037; }
+        .cute-shadow { box-shadow: 0 15px 35px -5px rgba(255, 182, 193, 0.4); }
+        .bg-gradient-soft { background: linear-gradient(135deg, #FFF9F0 0%, #FFE4E1 100%); }
+        .transition-soft { transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        /* Animation สำหรับการเปลี่ยนหน้า */
+        .page-enter { animation: fadeIn 0.5s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        const App = () => {
+            const [view, setView] = useState('student'); // 'student', 'login', 'admin'
+            const [isLoggedIn, setIsLoggedIn] = useState(false);
+            const [feedbacks, setFeedbacks] = useState([
+                { 
+                    id: "CUTE-777", 
+                    title: "อยากให้ห้องสมุดมีหมอนอิง", 
+                    category: "สถานที่", 
+                    date: "12/03/2026", 
+                    status: "รับเรื่องแล้ว", 
+                    note: "จัดให้เลยจ้า เตรียมพบกับหมอนนุ่มๆ เร็วๆ นี้!", 
+                    details: "เวลาอ่านหนังสือนานๆ แล้วปวดหลังมากเลยค่ะ ถ้ามีหมอนอิงน่าจะช่วยได้เยอะเลย" 
+                }
+            ]);
+
+            // ฟังก์ชันส่งเรื่อง (Student)
+            const handleAddFeedback = (entry) => {
+                setFeedbacks([entry, ...feedbacks]);
+                alert("ส่งเรื่องเรียบร้อยแล้วนะค๊าาา รหัสของคุณคือ: " + entry.id);
+            };
+
+            // ฟังก์ชัน Login
+            const handleLogin = (user, pass) => {
+                if(user === 'admin' && pass === '1234') {
+                    setIsLoggedIn(true);
+                    setView('admin');
+                } else {
+                    alert('อุ๊ปส์! รหัสไม่ถูกต้องจ้า ลองใหม่อีกทีนะ');
+                }
+            };
+
+            // ฟังก์ชันอัปเดตสถานะ (Admin)
+            const handleUpdate = (id, status, note) => {
+                setFeedbacks(feedbacks.map(f => f.id === id ? {...f, status, note} : f));
+                alert("บันทึกการเปลี่ยนแปลงเรียบร้อยยย ✨");
+            };
+
+            return (
+                <div className="min-h-screen">
+                    {view === 'student' && <StudentView onSend={handleAddFeedback} />}
+                    {view === 'login' && <LoginView onLogin={handleLogin} onBack={() => setView('student')} />}
+                    {view === 'admin' && <AdminPanel data={feedbacks} onUpdate={handleUpdate} onLogout={() => {setIsLoggedIn(false); setView('student');}} />}
+
+                    {/* ปุ่มสลับโหมดมุมขวาล่าง */}
+                    <div className="fixed bottom-6 right-6 flex bg-white/90 backdrop-blur-md p-2 rounded-full border-2 border-pink-100 shadow-xl z-50">
+                        <button 
+                            onClick={() => setView('student')}
+                            className={`px-6 py-2 rounded-full text-xs font-black transition-soft ${view === 'student' ? 'bg-pink-400 text-white shadow-lg' : 'text-pink-300'}`}
+                        >
+                            STUDENT
+                        </button>
+                        <button 
+                            onClick={() => isLoggedIn ? setView('admin') : setView('login')}
+                            className={`px-6 py-2 rounded-full text-xs font-black transition-soft ${view === 'admin' || view === 'login' ? 'bg-pink-400 text-white shadow-lg' : 'text-pink-300'}`}
+                        >
+                            ADMIN
+                        </button>
+                    </div>
+                </div>
+            );
+        };
+
+        // --- 1. หน้าสำหรับนักเรียน (Student View) ---
+        const StudentView = ({ onSend }) => {
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                const fd = new FormData(e.target);
+                onSend({
+                    id: Math.random().toString(36).substring(2, 7).toUpperCase(),
+                    title: fd.get('title'),
+                    category: fd.get('category'),
+                    details: fd.get('details'),
+                    date: new Date().toLocaleDateString(),
+                    status: "รอดำเนินการ",
+                    note: ""
+                });
+                e.target.reset();
+            };
+
+            return (
+                <div className="max-w-xl mx-auto py-16 px-6 page-enter">
+                    <div className="text-center mb-12">
+                        <div className="inline-block bg-pink-100 text-pink-500 text-[10px] px-5 py-1.5 rounded-full font-black tracking-[0.2em] mb-4">💖 ANONYMOUS SPACE</div>
+                        <h1 className="text-6xl font-black italic text-pink-400 tracking-tighter uppercase leading-none">SafeVoice</h1>
+                        <p className="text-stone-400 text-sm mt-4 font-light italic">พื้นที่ปลอดภัย บ่นได้ทุกเรื่อง ไม่ต้องบอกชื่อนะจ๊ะ ✨</p>
+                    </div>
+
+                    <form onSubmit={handleSubmit} className="bg-white border-[6px] border-pink-50 rounded-[3rem] p-10 space-y-6 cute-shadow">
+                        <div className="space-y-2">
+                            <label className="text-xs font-black text-pink-300 uppercase ml-2 tracking-widest">หัวข้อเรื่อง</label>
+                            <input name="title" required className="w-full bg-[#FFFBF5] border-2 border-transparent focus:border-pink-200 rounded-2xl p-4 text-sm outline-none transition-soft" placeholder="บ่นเรื่องอะไรดีคะ?" />
+                        </div>
+                        <div className="space-y-2">
+                            <label className="text-xs font-black text-pink-300 uppercase ml-2 tracking-widest">หมวดหมู่</label>
+                            <select name="category" className="w-full bg-[#FFFBF5] border-2 border-transparent focus:border-pink-200 rounded-2xl p-4 text-sm outline-none cursor-pointer">
+                                <option>พฤติกรรมไม่เหมาะสม</option>
+                                <option>การเรียนการสอน</option>
+                                <option>สถานที่ / สิ่งแวดล้อม</option>
+                                <option>อื่นๆ จ้า</option>
+                            </select>
+                        </div>
+                        <div className="space-y-2">
+                            <label className="text-xs font-black text-pink-300 uppercase ml-2 tracking-widest">รายละเอียด (ยาวได้เท่าที่อยากเขียนเลย)</label>
+                            <textarea name="details" rows="5" required className="w-full bg-[#FFFBF5] border-2 border-transparent focus:border-pink-200 rounded-2xl p-4 text-sm outline-none resize-none" placeholder="เล่าเหตุการณ์ให้เราฟังหน่อยนะ..."></textarea>
+                        </div>
+                        <button className="w-full bg-pink-400 hover:bg-pink-500 text-white font-black italic py-5 rounded-2xl uppercase tracking-[0.2em] transition-soft shadow-lg shadow-pink-100 transform active:scale-95">
+                            Send with Love ✨
+                        </button>
+                    </form>
+                </div>
+            );
+        };
+
+        // --- 2. หน้า Login ---
+        const LoginView = ({ onLogin, onBack }) => (
+            <div className="h-screen flex items-center justify-center bg-gradient-soft px-6 page-enter">
+                <div className="bg-white p-12 rounded-[3rem] cute-shadow w-full max-w-sm text-center border-b-[10px] border-pink-100">
+                    <h2 className="text-3xl font-black italic text-pink-400 mb-8 uppercase tracking-tighter">Admin Login</h2>
+                    <div className="space-y-4">
+                        <input id="u" type="text" placeholder="Username" className="w-full bg-cream p-4 rounded-2xl outline-none border-2 border-transparent focus:border-pink-300 text-sm transition-soft" />
+                        <input id="p" type="password" placeholder="Password" className="w-full bg-cream p-4 rounded-2xl outline-none border-2 border-transparent focus:border-pink-300 text-sm transition-soft" />
+                        <button onClick={() => onLogin(document.getElementById('u').value, document.getElementById('p').value)} className="w-full bg-pink-400 text-white font-black py-4 rounded-2xl hover:bg-pink-500 transition-soft mt-2">LOGIN</button>
+                    </div>
+                    <button onClick={onBack} className="mt-6 text-[10px] font-bold text-stone-300 hover:text-pink-400 uppercase tracking-widest">Back to Home</button>
+                    <p className="mt-8 text-[9px] text-pink-200 font-bold uppercase">admin / 1234</p>
+                </div>
+            </div>
+        );
+
+        // --- 3. หน้าสำหรับแอดมิน (Admin Panel) ---
+        const AdminPanel = ({ data, onUpdate, onLogout }) => {
+            const [selId, setSelId] = useState(data[0]?.id);
+            const item = data.find(f => f.id === selId);
+
+            return (
+                <div className="flex h-screen bg-cream page-enter">
+                    {/* Sidebar */}
+                    <aside className="w-80 border-r-4 border-pink-50 p-6 flex flex-col bg-white overflow-hidden">
+                        <div className="flex justify-between items-center mb-10">
+                            <div className="flex items-center gap-2">
+                                <div className="w-3 h-3 bg-pink-400 rounded-full animate-pulse shadow-[0_0_8px_pink]"></div>
+                                <h2 className="font-black text-[10px] tracking-widest text-pink-300 uppercase italic">Admin Panel</h2>
+                            </div>
+                            <button onClick={onLogout} className="text-[10px] font-bold text-red-300 hover:text-red-500">LOGOUT</button>
+                        </div>
+                        
+                        <div className="flex-1 overflow-y-auto space-y-4 pr-2">
+                            {data.map(f => (
+                                <div 
+                                    key={f.id} 
+                                    onClick={() => setSelId(f.id)} 
+                                    className={`p-5 rounded-[2rem] cursor-pointer border-2 transition-soft ${selId === f.id ? 'border-pink-200 bg-pink-50 shadow-md scale-[1.02]' : 'border-transparent opacity-60 hover:opacity-100'}`}
+                                >
+                                    <div className="flex justify-between text-[9px] mb-2 font-black text-pink-400 uppercase tracking-tighter">
+                                        <span>#{f.id}</span>
+                                        <span className="bg-white px-2 py-0.5 rounded-full">{f.status}</span>
+                                    </div>
+                                    <div className="text-sm font-bold text-stone-700 truncate italic">"{f.title}"</div>
+                                </div>
+                            ))}
+                        </div>
+                    </aside>
+
+                    {/* Main Workspace */}
+                    <main className="flex-1 p-16 overflow-y-auto bg-gradient-soft relative">
+                        {item ? (
+                            <div className="max-w-2xl mx-auto space-y-10 animate-fadeIn">
+                                <div className="text-center relative">
+                                    <span className="absolute right-0 top-0 border-2 border-pink-200 text-pink-400 text-[10px] px-4 py-1 rounded-full italic font-black">PRIVATE</span>
+                                    <p className="text-pink-300 font-mono text-[10px] uppercase tracking-[0.4em] mb-2">Feedback Tracking</p>
+                                    <h1 className="text-6xl font-black italic text-stone-800 uppercase tracking-tighter leading-none">Detail</h1>
+                                </div>
+
+                                {/* รายละเอียดที่ส่งมา */}
+                                <div className="bg-white border-[6px] border-pink-50 rounded-[3rem] p-10 cute-shadow relative">
+                                    <span className="absolute -top-4 left-10 bg-cream px-4 text-[11px] font-black text-pink-300 uppercase tracking-widest">Description</span>
+                                    <h2 className="text-3xl font-black text-stone-700 mb-6 italic leading-tight">"{item.title}"</h2>
+                                    <p className="text-stone-500 text-base leading-relaxed mb-8 font-light italic bg-pink-50/30 p-6 rounded-3xl">“ {item.details} ”</p>
+                                    <div className="flex gap-6 text-[10px] font-black text-pink-200 uppercase tracking-[0.2em] border-t-2 border-pink-50 pt-6">
+                                        <span>CATEGORY: {item.category}</span>
+                                        <span>DATE: {item.date}</span>
+                                    </div>
+                                </div>
+
+                                {/* ส่วนจัดการข้อมูล */}
+                                <div className="bg-white border-[6px] border-pink-50 rounded-[3rem] p-10 space-y-8 cute-shadow">
+                                    <h3 className="italic font-black text-sm text-pink-300 uppercase tracking-widest flex items-center gap-2">
+                                        <span className="w-2 h-6 bg-pink-300 rounded-full"></span> 
+                                        Update Progress
+                                    </h3>
+                                    
+                                    <div className="space-y-4">
+                                        <div>
+                                            <label className="text-[10px] font-bold text-stone-300 uppercase tracking-widest ml-2 mb-2 block">Status Update</label>
+                                            <select id="adm-s" defaultValue={item.status} className="w-full bg-cream border-2 border-transparent focus:border-pink-200 p-4 rounded-2xl outline-none text-sm font-bold text-stone-600 cursor-pointer transition-soft">
+                                                <option>รอดำเนินการ</option>
+                                                <option>รับเรื่องแล้ว</option>
+                                                <option>แก้ไขเรียบร้อย</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label className="text-[10px] font-bold text-stone-300 uppercase tracking-widest ml-2 mb-2 block">Response Note (ผู้ส่งจะเห็นข้อความนี้)</label>
+                                            <textarea id="adm-n" defaultValue={item.note} rows="4" className="w-full bg-cream border-2 border-transparent focus:border-pink-200 p-5 rounded-2xl outline-none text-sm text-stone-600 transition-soft resize-none" placeholder="เขียนข้อความตอบกลับเพื่อแจ้งความคืบหน้า..."></textarea>
+                                        </div>
+                                    </div>
+                                    
+                                    <button 
+                                        onClick={() => onUpdate(selId, document.getElementById('adm-s').value, document.getElementById('adm-n').value)} 
+                                        className="w-full bg-pink-400 text-white font-black italic py-5 rounded-2xl uppercase tracking-[0.2em] shadow-lg shadow-pink-100 hover:bg-pink-500 transition-soft transform active:scale-95"
+                                    >
+                                        Save Changes & Notify Student ✨
+                                    </button>
+                                </div>
+                            </div>
+                        ) : (
+                            <div className="h-full flex flex-col items-center justify-center opacity-10">
+                                <h2 className="text-7xl font-black italic tracking-tighter">SELECT ONE</h2>
+                                <p className="text-xl font-bold uppercase tracking-[1em] mt-4">Waiting...</p>
+                            </div>
+                        )}
+                    </main>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
